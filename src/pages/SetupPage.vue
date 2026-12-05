@@ -66,6 +66,23 @@
       @keyup.enter="save"
     />
 
+    <div class="setup-designs q-mt-md">
+      <div class="setup-designs-label">{{ $t('LABEL_SETUP_DESIGN') }}</div>
+      <div class="row q-gutter-sm justify-center">
+        <button
+          v-for="d in designs"
+          :key="d.id"
+          type="button"
+          class="setup-design"
+          :class="{ 'setup-design-active': design === d.id }"
+          :style="{ background: d.bg, color: d.fg, borderColor: d.accent }"
+          @click="design = d.id"
+        >
+          {{ d.name }}
+        </button>
+      </div>
+    </div>
+
     <q-toggle v-model="showDate" dark color="white" class="q-mt-md" :label="$t('LABEL_SETUP_SHOW_DATE')" />
 
     <!-- preview, same look as the first screen of the guests -->
@@ -100,9 +117,18 @@ const { t } = useI18n()
 const configurationStore = useConfigurationStore()
 const today = useToday()
 
+const designs = [
+  { id: 'noche', name: 'Noche estrellada', bg: '#0f0b24', fg: '#F5E6B8', accent: '#C9A24B' },
+  { id: 'oro', name: 'Negro y oro', bg: '#1a160c', fg: '#F7E7A9', accent: '#D4AF37' },
+  { id: 'blanco', name: 'Blanco elegante', bg: '#f7f3ea', fg: '#3B3226', accent: '#A08246' },
+  { id: 'rosa', name: 'Rosa romántico', bg: '#f6cdd7', fg: '#7A2E45', accent: '#B76E79' },
+  { id: 'esmeralda', name: 'Verde esmeralda', bg: '#143f2e', fg: '#F3EAD0', accent: '#C9A24B' },
+  { id: 'fiesta', name: 'Fiesta de colores', bg: '#461660', fg: '#FFFFFF', accent: '#FF69B4' },
+]
 const symbols = ['♥', '♡', '★', '✦', '&', '❀', '♪']
 const title = ref(configurationStore.configuration.uisettings.FRONTPAGE_TITLE ?? '')
 const showDate = ref(configurationStore.configuration.uisettings.FRONTPAGE_SHOW_DATE)
+const design = ref(configurationStore.configuration.uisettings.FRAME_DESIGN || 'noche')
 const eventDateText = ref(configurationStore.configuration.uisettings.EVENT_DATE ?? '')
 const stripText = ref(configurationStore.configuration.uisettings.STRIP_TEXT ?? '')
 const saving = ref(false)
@@ -123,6 +149,7 @@ const save = async () => {
     current.uisettings.FRONTPAGE_SHOW_DATE = showDate.value
     current.uisettings.STRIP_TEXT = stripText.value.trim()
     current.uisettings.EVENT_DATE = eventDateText.value.trim()
+    current.uisettings.FRAME_DESIGN = design.value
 
     const response = await _fetch('/api/admin/config/app?reload=false', {
       method: 'PATCH',
@@ -135,6 +162,7 @@ const save = async () => {
     configurationStore.configuration.uisettings.FRONTPAGE_SHOW_DATE = showDate.value
     configurationStore.configuration.uisettings.STRIP_TEXT = stripText.value.trim()
     configurationStore.configuration.uisettings.EVENT_DATE = eventDateText.value.trim()
+    configurationStore.configuration.uisettings.FRAME_DESIGN = design.value
     router.push('/')
   } catch (error) {
     console.error('saving the event phrase failed', error)
@@ -146,6 +174,20 @@ const save = async () => {
 </script>
 
 <style lang="sass" scoped>
+.setup-designs-label
+  color: rgba(255,255,255,0.75)
+  font-size: 0.9rem
+  margin-bottom: 8px
+.setup-design
+  border: 3px solid
+  border-radius: 14px
+  padding: 10px 16px
+  font-weight: 700
+  cursor: pointer
+  opacity: 0.65
+.setup-design-active
+  opacity: 1
+  outline: 3px solid #fff
 .setup-heading
   font-size: clamp(1.6rem, 5vw, 2.6rem)
   font-weight: 800

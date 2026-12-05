@@ -23,6 +23,7 @@
   "LABEL_SETUP_STRIP_HINT": "Vacío: igual que la frase del evento",
   "BTN_LABEL_RETAKE": "Repetir",
   "BTN_LABEL_SAVE_PHOTO": "Guardar",
+  "LABEL_SETUP_DESIGN": "Diseño del marco de las fotos",
   "LABEL_SETUP_DATE": "Fecha del evento (vacío: la de hoy)",
   "LABEL_SETUP_DATE_HINT": "Se usa en la pantalla, en las fotos y en el nombre de la carpeta",
   "BTN_LABEL_GALLERY_DELETE": "Borra",

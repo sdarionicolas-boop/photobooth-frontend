@@ -1244,6 +1244,12 @@ export type GroupUiSettings = {
      */
     EVENT_DATE: string;
     /**
+     * Frame Design
+     *
+     * Look of the frame of the pictures: noche, oro, blanco, rosa, esmeralda or fiesta.
+     */
+    FRAME_DESIGN: string;
+    /**
      * Events Directory
      *
      * Folder where one folder per event is created. Leave empty for Documents/Fotos Espejo.
