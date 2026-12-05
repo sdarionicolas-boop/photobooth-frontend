@@ -21,6 +21,8 @@
   "TAB_LABEL_EVENT": "Event",
   "LABEL_SETUP_STRIP_TEXT": "Text on the photos",
   "LABEL_SETUP_STRIP_HINT": "Empty: same as the event phrase",
+  "BTN_LABEL_SAVE_AND_PRINT": "Save and print",
+  "LABEL_COPIES": "{n} copy(ies)",
   "BTN_LABEL_RETAKE": "Retake",
   "BTN_LABEL_SAVE_PHOTO": "Keep it",
   "LABEL_SETUP_DESIGN": "Picture frame design",

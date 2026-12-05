@@ -21,6 +21,8 @@
   "TAB_LABEL_EVENT": "Evento",
   "LABEL_SETUP_STRIP_TEXT": "Texto de las fotos",
   "LABEL_SETUP_STRIP_HINT": "Vacío: igual que la frase del evento",
+  "BTN_LABEL_SAVE_AND_PRINT": "Guardar e imprimir",
+  "LABEL_COPIES": "{n} copia(s)",
   "BTN_LABEL_RETAKE": "Repetir",
   "BTN_LABEL_SAVE_PHOTO": "Guardar",
   "LABEL_SETUP_DESIGN": "Diseño del marco de las fotos",

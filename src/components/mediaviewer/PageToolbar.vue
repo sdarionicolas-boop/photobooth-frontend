@@ -22,11 +22,30 @@
           no-caps
           size="lg"
           color="green-8"
-          class="action-button col-auto"
+          class="q-mr-md action-button col-auto"
           icon="sym_o_check_circle"
           :label="$t('BTN_LABEL_SAVE_PHOTO')"
           @click="emit('save')"
         />
+        <div class="presenter-print column items-center">
+          <q-btn
+            id="presenter-button-print"
+            stack
+            rounded
+            no-caps
+            size="lg"
+            color="blue-8"
+            class="action-button"
+            icon="sym_o_print"
+            :label="$t('BTN_LABEL_SAVE_AND_PRINT')"
+            @click="emit('print', copies)"
+          />
+          <div class="presenter-copies row items-center q-mt-xs">
+            <q-btn round dense flat color="white" icon="sym_o_remove" :disable="copies <= 1" @click="copies--" />
+            <span class="q-mx-sm text-white text-weight-bold">{{ $t('LABEL_COPIES', { n: copies }) }}</span>
+            <q-btn round dense flat color="white" icon="sym_o_add" :disable="copies >= 5" @click="copies++" />
+          </div>
+        </div>
       </div>
       <div class="q-pa-md row flex flex-center">
         <q-btn
@@ -129,6 +148,7 @@ import { isPrintableImage } from '@/util/media_is_type'
 
 const router = useRouter()
 const confirmDeleteDialog = ref(false)
+const copies = ref(1) // sheets to print with "Guardar e imprimir"; the operator changes it before pressing
 
 const props = defineProps<{
   item: MediaitemPublic
@@ -151,6 +171,7 @@ const emit = defineEmits<{
   triggerAction: [trigger: TriggerSchema]
   save: []
   retake: []
+  print: [copies: number]
   closeEvent: [] // from quasar
 }>()
 

@@ -75,6 +75,7 @@
             "
             :presenter-mode="itemPresenterMode"
             @save="saveAndFinish"
+            @print="saveAndPrint"
             @retake="retake"
             @trigger-toggle-display-filter="openFilterDialog = !openFilterDialog"
             @trigger-delete-mediaitem="doDeleteItem"
@@ -319,6 +320,51 @@ const saveAndFinish = () => {
   router.push('/')
 }
 
+// "Guardar e imprimir": prints the chosen number of copies. The server asks for confirmation when the photo was already
+// printed or the sheet limit is reached, so paper is never wasted by accident.
+const printing = ref(false)
+const saveAndPrint = async (copies: number, force = false) => {
+  if (printing.value || !currentMediaitem.value) return
+  printing.value = true
+  const id = currentMediaitem.value.id
+  try {
+    const response = await _fetch(`/api/print/item/${id}?copies=${copies}&force=${force}`, { method: 'POST' })
+    if (response.status === 409) {
+      const detail = (await response.json()).detail
+      $q.dialog({
+        title: detail.reason === 'limit' ? 'Tope de hojas' : 'Ya se imprimió',
+        message: `${detail.message} ¿Imprimir igual?`,
+        cancel: 'No',
+        ok: 'Sí, imprimir',
+        persistent: true,
+      }).onOk(() => {
+        printing.value = false
+        void saveAndPrint(copies, true)
+      })
+      return
+    }
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+    $q.notify({ type: 'positive', message: `Imprimiendo ${copies} ${copies === 1 ? 'copia' : 'copias'}`, timeout: 2500 })
+    router.push('/')
+    // printing runs in the background: a few seconds later tell the operator if the printer did not accept it
+    window.setTimeout(async () => {
+      try {
+        const status = await (await _fetch('/api/print/status')).json()
+        if (status.last?.estado === 'FALLO') {
+          $q.notify({ type: 'negative', message: `No se pudo imprimir: ${status.last.detalle}. La foto quedó guardada.`, timeout: 0, closeBtn: true })
+        }
+      } catch (error) {
+        console.warn('print status unavailable', error)
+      }
+    }, 5000)
+  } catch (error) {
+    console.error('print failed', error)
+    $q.notify({ type: 'negative', message: String(error) })
+  } finally {
+    printing.value = false
+  }
+}
+
 // "Repetir": the picture goes to the "Descartadas" folder (not deleted) and the same action starts again.
 const retaking = ref(false)
 const retake = async () => {
@@ -344,6 +390,7 @@ const presenterKeyHandler = (e: KeyboardEvent) => {
   if (!props.itemPresenterMode) return
   if (e.key === 'Enter') saveAndFinish()
   else if (e.key === 'r' || e.key === 'R') void retake()
+  else if (e.key === 'p' || e.key === 'P') void saveAndPrint(1)
 }
 onMounted(() => window.addEventListener('keyup', presenterKeyHandler))
 onBeforeUnmount(() => window.removeEventListener('keyup', presenterKeyHandler))
