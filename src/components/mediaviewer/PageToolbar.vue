@@ -1,6 +1,33 @@
 <template>
   <q-page-sticky position="bottom" id="gallery-toolbar" class="toolbar" v-if="item">
     <div class="q-mb-lg action-buttons col">
+      <!-- right after taking a picture the operator decides: keep it or take it again -->
+      <div v-if="presenterMode" class="q-pa-md row flex flex-center">
+        <q-btn
+          id="presenter-button-retake"
+          stack
+          rounded
+          no-caps
+          size="lg"
+          color="orange-9"
+          class="q-mr-md action-button col-auto"
+          icon="sym_o_replay"
+          :label="$t('BTN_LABEL_RETAKE')"
+          @click="emit('retake')"
+        />
+        <q-btn
+          id="presenter-button-save"
+          stack
+          rounded
+          no-caps
+          size="lg"
+          color="green-8"
+          class="action-button col-auto"
+          icon="sym_o_check_circle"
+          :label="$t('BTN_LABEL_SAVE_PHOTO')"
+          @click="emit('save')"
+        />
+      </div>
       <div class="q-pa-md row flex flex-center">
         <q-btn
           v-if="showDelete"
@@ -114,6 +141,7 @@ const props = defineProps<{
   shareButtons: ShareSchema[]
   enableFilter: boolean
   lastActionTriggerButton: TriggerSchema | null
+  presenterMode?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -121,6 +149,8 @@ const emit = defineEmits<{
   triggerToggleDisplayFilter: []
   triggerDeleteMediaitem: [id: string]
   triggerAction: [trigger: TriggerSchema]
+  save: []
+  retake: []
   closeEvent: [] // from quasar
 }>()
 

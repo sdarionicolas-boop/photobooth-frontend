@@ -73,6 +73,9 @@
                 ? lastActionTriggerButton
                 : null
             "
+            :presenter-mode="itemPresenterMode"
+            @save="saveAndFinish"
+            @retake="retake"
             @trigger-toggle-display-filter="openFilterDialog = !openFilterDialog"
             @trigger-delete-mediaitem="doDeleteItem"
             @trigger-share-action="doShareAction"
@@ -117,7 +120,7 @@ import type { TriggerSchema } from '@/types/trigger-schema'
 import { useMainStore } from '@/stores/main-store'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import { useMediacollectionStore } from '@/stores/mediacollection-store'
-import { ref, onBeforeMount, computed, onMounted, watch } from 'vue'
+import { ref, onBeforeMount, onBeforeUnmount, computed, onMounted, watch } from 'vue'
 import { default as PageShareParameters } from '@/components/mediaviewer/PageShareParameters.vue'
 import { default as PageToolbar } from '@/components/mediaviewer/PageToolbar.vue'
 import { default as HeaderCountdownTimer } from '@/components/mediaviewer/HeaderCountdownTimer.vue'
@@ -311,6 +314,40 @@ const doShareActionWithParameters = async (config_index: number, input_data: unk
     })
   }
 }
+// "Guardar": the picture is already stored, just go back to the first screen for the next guests.
+const saveAndFinish = () => {
+  router.push('/')
+}
+
+// "Repetir": the picture goes to the "Descartadas" folder (not deleted) and the same action starts again.
+const retaking = ref(false)
+const retake = async () => {
+  if (retaking.value || !currentMediaitem.value) return
+  retaking.value = true
+  const again = mainStore.lastAction
+  try {
+    const response = await _fetch(`/api/discard/${currentMediaitem.value.id}`, { method: 'POST' })
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+    selectedMediaitemId.value = null
+    if (again) mainStore.startAction(again)
+    else router.push('/')
+  } catch (error) {
+    console.error('retake failed', error)
+    $q.notify({ message: String(error), caption: 'Request Error!', color: 'negative' })
+  } finally {
+    retaking.value = false
+  }
+}
+
+// keyboard for the operator on the result screen: Enter = guardar, R = repetir
+const presenterKeyHandler = (e: KeyboardEvent) => {
+  if (!props.itemPresenterMode) return
+  if (e.key === 'Enter') saveAndFinish()
+  else if (e.key === 'r' || e.key === 'R') void retake()
+}
+onMounted(() => window.addEventListener('keyup', presenterKeyHandler))
+onBeforeUnmount(() => window.removeEventListener('keyup', presenterKeyHandler))
+
 const invokeAction = (trigger: TriggerSchema) => {
   mainStore.startAction(trigger)
 }
