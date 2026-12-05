@@ -1238,6 +1238,18 @@ export type GroupUiSettings = {
      */
     STRIP_TEXT: string;
     /**
+     * Event Date
+     *
+     * Date of the event as written on the first screen, the pictures and the event folder name, for example '5/12/26'. Leave empty to use today's date.
+     */
+    EVENT_DATE: string;
+    /**
+     * Events Directory
+     *
+     * Folder where one folder per event is created. Leave empty for Documents/Fotos Espejo.
+     */
+    EVENTS_DIRECTORY: string;
+    /**
      * Countdown Numbers Seconds
      *
      * Numbers are shown only for the last seconds of the countdown. Before that the phrases below are displayed.

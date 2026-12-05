@@ -53,12 +53,25 @@
       @keyup.enter="save"
     />
 
+    <q-input
+      v-model="eventDateText"
+      outlined
+      dark
+      color="white"
+      class="setup-input q-mt-md"
+      input-class="text-center"
+      :label="$t('LABEL_SETUP_DATE')"
+      :hint="$t('LABEL_SETUP_DATE_HINT')"
+      maxlength="20"
+      @keyup.enter="save"
+    />
+
     <q-toggle v-model="showDate" dark color="white" class="q-mt-md" :label="$t('LABEL_SETUP_SHOW_DATE')" />
 
     <!-- preview, same look as the first screen of the guests -->
     <div class="setup-preview q-mt-md text-center text-white">
       <div class="setup-preview-title">{{ title || 'MIS XV LUCIA♥' }}</div>
-      <div v-if="showDate" class="setup-preview-date">{{ today }}</div>
+      <div v-if="showDate" class="setup-preview-date">{{ eventDateOrToday(eventDateText, today) }}</div>
     </div>
 
     <div class="row q-gutter-md q-mt-md justify-center">
@@ -77,7 +90,7 @@ import { Notify, useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { useLocalStorage } from '@vueuse/core'
 import { _fetch } from '@/util/fetch_api.js'
-import { useToday } from '@/util/useToday'
+import { eventDateOrToday, useToday } from '@/util/useToday'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import OnScreenKeyboard, { type KeyboardMode } from '@/components/OnScreenKeyboard.vue'
 
@@ -90,6 +103,7 @@ const today = useToday()
 const symbols = ['♥', '♡', '★', '✦', '&', '❀', '♪']
 const title = ref(configurationStore.configuration.uisettings.FRONTPAGE_TITLE ?? '')
 const showDate = ref(configurationStore.configuration.uisettings.FRONTPAGE_SHOW_DATE)
+const eventDateText = ref(configurationStore.configuration.uisettings.EVENT_DATE ?? '')
 const stripText = ref(configurationStore.configuration.uisettings.STRIP_TEXT ?? '')
 const saving = ref(false)
 
@@ -108,6 +122,7 @@ const save = async () => {
     current.uisettings.FRONTPAGE_TITLE = phrase
     current.uisettings.FRONTPAGE_SHOW_DATE = showDate.value
     current.uisettings.STRIP_TEXT = stripText.value.trim()
+    current.uisettings.EVENT_DATE = eventDateText.value.trim()
 
     const response = await _fetch('/api/admin/config/app?reload=false', {
       method: 'PATCH',
@@ -119,6 +134,7 @@ const save = async () => {
     configurationStore.configuration.uisettings.FRONTPAGE_TITLE = phrase
     configurationStore.configuration.uisettings.FRONTPAGE_SHOW_DATE = showDate.value
     configurationStore.configuration.uisettings.STRIP_TEXT = stripText.value.trim()
+    configurationStore.configuration.uisettings.EVENT_DATE = eventDateText.value.trim()
     router.push('/')
   } catch (error) {
     console.error('saving the event phrase failed', error)

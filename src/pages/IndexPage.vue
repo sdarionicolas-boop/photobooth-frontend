@@ -37,7 +37,7 @@
       <div class="fixed-center text-center text-white frontpage-event">
         <template v-if="eventTitle">
           <div class="frontpage-event-title" @click="titleTapCounter++">{{ eventTitle }}</div>
-          <div v-if="showDate" class="frontpage-event-date">{{ today }}</div>
+          <div v-if="showDate" class="frontpage-event-date">{{ eventDate }}</div>
           <q-btn v-if="triggers.length > 0" id="frontpage-button-start" rounded no-caps class="frontpage-start" @click="onStart">
             {{ $t('BTN_LABEL_START') }}
           </q-btn>
@@ -120,7 +120,7 @@ import { useMainStore } from '@/stores/main-store'
 import { useStateStore } from '@/stores/state-store'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import CountdownTimer from '@/components/CountdownTimer.vue'
-import { useToday } from '@/util/useToday'
+import { eventDateOrToday, useToday } from '@/util/useToday'
 import { useVisibleTriggers } from '@/util/triggers'
 import { default as PreviewStream } from '@/components/PreviewStream.vue'
 import _ from 'lodash'
@@ -141,6 +141,7 @@ const countdownPhrases = computed(() => {
   return stateStore.jobmodel.number_captures_taken > 0 ? ui.COUNTDOWN_PHRASES_NEXT : ui.COUNTDOWN_PHRASES_FIRST
 })
 const eventTitle = computed(() => configurationStore.configuration.uisettings.FRONTPAGE_TITLE?.trim() ?? '')
+const eventDate = computed(() => eventDateOrToday(configurationStore.configuration.uisettings.EVENT_DATE, today.value))
 const showDate = computed(() => configurationStore.configuration.uisettings.FRONTPAGE_SHOW_DATE)
 
 // five quick taps on the title open the setup screen where the operator types the event phrase
